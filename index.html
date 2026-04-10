@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>网络暴力心理健康课 - 弹幕情境模拟</title>
+<style>
+  body { 
+    margin: 0; 
+    padding: 0; 
+    background-color: #111; /* 模拟视频黑色背景 */
+    font-family: "Microsoft YaHei", sans-serif; 
+    overflow: hidden; 
+  }
+  
+  /* 弹幕显示区域 */
+  #danmu-container { 
+    position: relative; 
+    width: 100vw; 
+    height: 85vh; /* 占据屏幕85%的高度 */
+    background-image: linear-gradient(to bottom, #1a1a1a, #000);
+    overflow: hidden; 
+    border-bottom: 2px solid #333;
+  }
+  
+  /* 弹幕基础样式 */
+  .danmu-item { 
+    position: absolute; 
+    white-space: nowrap; 
+    font-weight: bold; 
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8); 
+    animation: move linear forwards; 
+    opacity: 0.9;
+  }
+  
+  /* 动画：从右侧屏幕外移动到左侧屏幕外 */
+  @keyframes move { 
+    from { left: 100%; } 
+    to { left: -100%; } 
+  }
+  
+  /* 控制面板区域 */
+  #controls { 
+    height: 15vh; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    gap: 30px; 
+    background-color: #222; 
+  }
+  
+  /* 按钮样式 */
+  button { 
+    padding: 15px 40px; 
+    font-size: 20px; 
+    font-weight: bold;
+    cursor: pointer; 
+    border: none; 
+    border-radius: 8px; 
+    color: white; 
+    transition: 0.2s; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  button:active { transform: scale(0.95); }
+  
+  #btn-warm { background-color: #4CAF50; }
+  #btn-warm:hover { background-color: #45a049; }
+  
+  #btn-hurt { background-color: #E53935; }
+  #btn-hurt:hover { background-color: #D32F2F; }
+  
+  #btn-stop { background-color: #757575; }
+  #btn-stop:hover { background-color: #616161; }
+
+  /* 伤人弹幕特效：红色且带有轻微放大效果，增加压迫感 */
+  .hurtful { 
+    color: #ff5252 !important; 
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+  <div id="danmu-container"></div>
+  
+  <div id="controls">
+    <button id="btn-warm">▶ 第一阶段：文明弹幕</button>
+    <button id="btn-hurt">⚠️ 第二阶段：突发伤人弹幕</button>
+    <button id="btn-stop">⏹ 清屏/暂停</button>
+  </div>
+
+  <script>
+    const container = document.getElementById('danmu-container');
+    let danmuInterval;
+
+    // --- 词库设置区（你可以根据需要在这里修改或添加词汇） ---
+    
+    const warmComments = [
+      "哈哈哈哈哈太真实了", "前排打卡！", "这个视频做得好用心啊", 
+      "学到了学到了", "up主加油！", "这也太可爱了吧", 
+      "疯狂点赞三连", "好治愈的画面", "世界还是美好的", 
+      "被暖到了", "简直是世另我", "支持支持！", 
+      "背景音乐求歌名~", "太棒了，期待更新！"
+    ];
+
+    const hurtComments = [
+      "长这样也敢发视频？", "真恶心，别出来丢人现眼了", 
+      "哗众取宠，无聊透顶", "就这？这也太拉胯了吧", 
+      "做作得要死", "网络乞丐又来骗赞了", "赶紧滚出全网吧", 
+      "胖成这样还吃？", "只有我觉得这人很装吗？", "丑拒", 
+      "你是有什么大病吗？", "绿茶本茶了", "别污染大家的眼睛",
+      "三观跟着五官走，你连五官都没有", "恶评预警，这视频活该被骂"
+    ];
+
+    // 随机颜色函数（用于文明弹幕）
+    const colors = ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFD700', '#87CEFA', '#98FB98']; 
+
+    // 生成弹幕的核心逻辑
+    function createDanmu(text, isHurtful = false) {
+      const danmu = document.createElement('div');
+      danmu.className = 'danmu-item';
+      danmu.innerText = text;
+
+      // 伤人弹幕固定为红色并加粗，文明弹幕随机分配一些温和的颜色
+      if (isHurtful) {
+        danmu.classList.add('hurtful');
+      } else {
+        danmu.style.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      // 随机垂直位置 (屏幕高度的 5% 到 85% 之间)
+      const top = Math.random() * 80 + 5;
+      danmu.style.top = top + '%';
+
+      // 随机字体大小 (24px 到 40px，伤人弹幕可以稍微大一点点)
+      const baseSize = isHurtful ? 28 : 24;
+      const fontSize = Math.random() * 12 + baseSize; 
+      danmu.style.fontSize = fontSize + 'px';
+
+      // 随机移动速度 (穿过屏幕的时间：4秒到8秒之间)
+      // 伤人弹幕可以设置得稍微快一点，增加压迫感
+      const duration = isHurtful ? (Math.random() * 3 + 3) : (Math.random() * 4 + 4);
+      danmu.style.animationDuration = duration + 's';
+
+      // 动画结束后自动清理 DOM 节点，防止浏览器卡顿
+      danmu.addEventListener('animationend', () => {
+        danmu.remove();
+      });
+
+      container.appendChild(danmu);
+    }
+
+    // 启动弹幕循环
+    function startDanmu(type) {
+      clearInterval(danmuInterval); // 切换前先清除上一个定时器
+      
+      const comments = type === 'warm' ? warmComments : hurtComments;
+      const isHurtful = type === 'hurt';
+      
+      // 生成频率：伤人弹幕生成得更密集，模拟被“网暴淹没”的感觉 (200ms vs 400ms)
+      const frequency = isHurtful ? 150 : 400;
+
+      danmuInterval = setInterval(() => {
+        const text = comments[Math.floor(Math.random() * comments.length)];
+        createDanmu(text, isHurtful);
+      }, frequency); 
+    }
+
+    // 绑定按钮事件
+    document.getElementById('btn-warm').addEventListener('click', () => startDanmu('warm'));
+    document.getElementById('btn-hurt').addEventListener('click', () => startDanmu('hurt'));
+    document.getElementById('btn-stop').addEventListener('click', () => {
+      clearInterval(danmuInterval);
+      container.innerHTML = ''; // 清空当前屏幕上的所有弹幕
+    });
+  </script>
+</body>
+</html>
